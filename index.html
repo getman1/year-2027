@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Year 2027 Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a wall calendar. 12 month rows aligned by weekday (Mon-first, Swedish weeks), colour bands per plan, agenda below. */
+:root {
+  --paper: #f7f8fa;
+  --sheet: #ffffff;
+  --ink: #17223a;
+  --ink-2: #4c5873;
+  --rule: #dfe3ea;
+  --weekend: #eef1f6;
+  --red-day: #c8202f;
+  --accent: #1f4fa8;
+  --focus: #1f4fa8;
+
+  --c-school: #3b7bd9;
+  --c-vacation: #e08a1e;
+  --c-festival: #8c4bd1;
+  --c-parks: #2f9a57;
+  --c-outdoors: #13958f;
+  --c-family: #d24c7c;
+  --c-other: #6b7690;
+
+  --f-display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --cell: 26px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1522; --sheet: #161e2e; --ink: #e6eaf2; --ink-2: #9ba6bd; --rule: #29334a;
+    --weekend: #1c263a; --red-day: #ff6b74; --accent: #8fb3ff; --focus: #8fb3ff;
+    --c-school: #5e9bf0; --c-vacation: #f0a03c; --c-festival: #a978ea; --c-parks: #4cbc75;
+    --c-outdoors: #2fbcb4; --c-family: #ec6f9b; --c-other: #8792ab;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1522; --sheet: #161e2e; --ink: #e6eaf2; --ink-2: #9ba6bd; --rule: #29334a;
+  --weekend: #1c263a; --red-day: #ff6b74; --accent: #8fb3ff; --focus: #8fb3ff;
+  --c-school: #5e9bf0; --c-vacation: #f0a03c; --c-festival: #a978ea; --c-parks: #4cbc75;
+  --c-outdoors: #2fbcb4; --c-family: #ec6f9b; --c-other: #8792ab;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.year { font-family: var(--f-display); font-weight: 800; font-size: clamp(56px, 10vw, 96px); line-height: .85; letter-spacing: -.01em; margin: 0; }
+.year small { display: block; font-size: 15px; font-family: var(--f-body); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-top: 8px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--sheet); }
+.seg button { border: 0; background: none; padding: 6px 12px; cursor: pointer; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.btn { border: 1px solid var(--rule); background: var(--sheet); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--sheet); font-weight: 600; }
+.btn.danger { color: var(--red-day); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px 4px 6px; background: var(--sheet); cursor: pointer; font-size: 14px; }
+.chip .sw { width: 18px; height: 18px; border-radius: 50%; background: var(--c); }
+.chip[aria-pressed="false"] { opacity: .45; }
+.chip[aria-pressed="false"] .sw { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
+.chip .n { font-family: var(--f-mono); font-size: 12px; color: var(--ink-2); }
+.keys { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); align-items: center; }
+.keys span { display: inline-flex; gap: 6px; align-items: center; }
+.k { width: 22px; height: 12px; border-radius: 2px; display: inline-block; --c: var(--ink-2); }
+.k.confirmed { background: var(--c); }
+.k.planned { background: repeating-linear-gradient(135deg, var(--c) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--c); }
+.k.idea { box-shadow: inset 0 0 0 1.5px var(--c); background: transparent; }
+.k.red { background: color-mix(in srgb, var(--red-day) 20%, var(--sheet)); box-shadow: inset 0 3px 0 var(--red-day); width: 26px; height: 20px; border-radius: 3px; color: var(--red-day); font-family: var(--f-mono); font-weight: 700; font-size: 11px; font-style: normal; text-align: center; line-height: 22px; }
+
+.status-note { font-size: 13px; color: var(--ink-2); min-height: 1.2em; }
+
+/* ---- year strip ---- */
+.board { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 12px 10px; overflow-x: auto; }
+.strip { display: grid; grid-template-columns: 52px repeat(37, minmax(var(--cell), 1fr)); gap: 2px; min-width: calc(52px + 37 * (var(--cell) + 2px)); }
+.strip .wd { font-family: var(--f-mono); font-size: 10px; color: var(--ink-2); text-align: center; text-transform: uppercase; padding-bottom: 2px; }
+.strip .wd.we { color: var(--red-day); opacity: .75; }
+.mlabel { font-family: var(--f-display); font-weight: 600; font-size: 17px; letter-spacing: .04em; text-transform: uppercase; align-self: center; }
+.blank { min-height: 30px; }
+
+.day { position: relative; min-height: 30px; border: 0; border-radius: 4px; padding: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.day.we { background: var(--weekend); }
+.day:hover { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.day.today { box-shadow: inset 0 0 0 2px var(--ink); }
+.day .band { flex: 1; min-height: 4px; --c: var(--c-other); }
+.day .band.confirmed { background: var(--c); }
+.day .band.planned { background: repeating-linear-gradient(135deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 18%, transparent) 3px 6px); }
+.day .band.idea { background: color-mix(in srgb, var(--c) 12%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
+.day .num { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-family: var(--f-mono); font-size: 11px; line-height: 1; pointer-events: none; }
+.day.has .num { color: var(--sheet); font-weight: 500; text-shadow: 0 0 2px var(--ink); }
+.day.red { background: color-mix(in srgb, var(--red-day) 20%, var(--sheet)); box-shadow: inset 0 3px 0 var(--red-day); }
+.day.eve { background: color-mix(in srgb, var(--red-day) 9%, var(--sheet)); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--red-day) 50%, transparent); }
+.day.red .num, .day.eve .num { color: var(--red-day); font-weight: 700; top: 5px; }
+.day.has.red .num, .day.has.eve .num { color: var(--red-day); text-shadow: 0 0 2px var(--sheet), 0 0 3px var(--sheet), 0 0 4px var(--sheet); }
+.day.red .band:first-of-type, .day.eve .band:first-of-type { margin-top: 3px; }
+.item.hol { cursor: default; }
+.item.hol:hover { background: none; }
+.item.hol .what { color: var(--red-day); font-weight: 600; }
+.item.hol .dot { background: var(--red-day); border-radius: 50%; }
+
+/* ---- months view ---- */
+.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.month { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 12px; }
+.month h3 { margin: 0 0 8px; font-family: var(--f-display); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: .03em; }
+.mgrid { display: grid; grid-template-columns: 22px repeat(7, 1fr); gap: 2px; }
+.mgrid .wk, .mgrid .wd { font-family: var(--f-mono); font-size: 10px; color: var(--ink-2); text-align: center; align-self: center; }
+.mgrid .day { min-height: 32px; }
+
+/* ---- agenda ---- */
+.cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+h2 { font-family: var(--f-display); font-weight: 800; font-size: 28px; text-transform: uppercase; letter-spacing: .03em; margin: 0 0 6px; }
+.agenda-month { margin-top: 14px; }
+.agenda-month h4 { margin: 0 0 4px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+.item { width: 100%; display: grid; grid-template-columns: 14px 104px minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; text-align: left; background: none; border: 0; border-radius: 6px; padding: 7px 6px; cursor: pointer; }
+.item:hover { background: var(--weekend); }
+.item .dot { width: 12px; height: 12px; border-radius: 3px; align-self: center; --c: var(--c-other); }
+.item .when { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.item .what { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.item .note { grid-column: 3 / 5; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.pill { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; }
+.pill.confirmed { border-color: var(--ink); color: var(--ink); }
+.pill.idea { border-style: dashed; }
+@media (max-width: 520px) {
+  .item { grid-template-columns: 14px minmax(0, 1fr) auto; }
+  .item .when { grid-column: 2 / 4; order: -1; }
+  .item .dot { order: -2; }
+  .item .note { grid-column: 2 / 4; }
+}
+.side { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 14px 10px; }
+.side p { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); }
+.side .item { grid-template-columns: 14px minmax(0, 1fr) auto; }
+.side .item .note { grid-column: 2 / 4; }
+.empty { color: var(--ink-2); font-size: 14px; padding: 10px 0; }
+
+/* ---- edit sheet ---- */
+.scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); z-index: 20; }
+.sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--sheet); border-left: 1px solid var(--rule); z-index: 21; overflow-y: auto;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 18px; display: grid; gap: 14px; align-content: start; }
+.sheet h3 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 26px; text-transform: uppercase; }
+.sheet .sub { font-size: 13px; color: var(--ink-2); margin-top: -10px; }
+.onday { display: grid; gap: 2px; }
+.onday .item { grid-template-columns: 14px minmax(0, 1fr) auto; }
+form { display: grid; gap: 10px; }
+label { display: grid; gap: 3px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+input, select, textarea { border: 1px solid var(--rule); border-radius: 7px; padding: 7px 9px; background: var(--paper); font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 400; width: 100%; }
+textarea { min-height: 70px; resize: vertical; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.actions .r { display: flex; gap: 8px; }
+.err { color: var(--red-day); font-size: 13px; min-height: 1em; }
+.hint { font-size: 12px; color: var(--ink-2); text-transform: none; letter-spacing: 0; font-weight: 400; }
+a { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .sheet { animation: slide .18s ease-out; } @keyframes slide { from { transform: translateX(24px); opacity: .6; } } }
+.unlock { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; }
+.unlock input { width: auto; flex: 1 1 200px; max-width: 320px; }
+.unlock .err { flex-basis: 100%; }
+.foot { font-size: 12px; color: var(--ink-2); }
+.foot button { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="year">2027<small>Family year board</small></h1>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" id="v-strip" aria-pressed="true">Year strip</button>
+        <button type="button" id="v-months" aria-pressed="false">Months</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="legend" id="legend" aria-label="Categories (click to show or hide)"></div>
+  <div class="keys">
+    <span><i class="k confirmed"></i>Confirmed</span>
+    <span><i class="k planned"></i>Planned, not booked</span>
+    <span><i class="k idea"></i>Idea / window</span>
+    <span><i class="k red">26</i>Red day (public holiday)</span>
+  </div>
+  <div class="status-note" id="status" role="status">Loading plans…</div>
+  <form class="unlock" id="unlock" hidden>
+    <label for="pw" style="font-weight:600">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit" class="btn primary">Unlock</button>
+    <div class="err" id="pw-err" role="alert"></div>
+  </form>
+
+  <section id="board-wrap" aria-label="Calendar"></section>
+
+  <div class="cols">
+    <section aria-labelledby="agenda-h">
+      <h2 id="agenda-h">Agenda</h2>
+      <div id="agenda"><p class="empty">Plans appear here once they load.</p></div>
+    </section>
+    <aside class="side" aria-labelledby="backlog-h">
+      <h2 id="backlog-h">No date yet</h2>
+      <p>Ideas without dates yet.</p>
+      <div id="backlog"></div>
+    </aside>
+  </div>
+  <p class="foot">Read-only copy. Plans are changed through Claude. <span id="foot-upd"></span> <button type="button" id="forget" hidden>Forget the password on this device</button></p>
+</div>
+
+<div id="scrim" class="scrim" hidden></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden>
+  <div>
+    <h3 id="sheet-h" tabindex="-1">New plan</h3>
+  </div>
+  <div class="sub" id="sheet-sub"></div>
+  <div class="onday" id="onday"></div>
+  <form id="form" novalidate>
+    <label for="f-title">Title<input id="f-title" required maxlength="140"></label>
+    <div class="row2">
+      <label for="f-cat">Category<select id="f-cat"></select></label>
+      <label for="f-status">Status<select id="f-status">
+        <option value="confirmed">Confirmed</option>
+        <option value="planned">Planned, not booked</option>
+        <option value="idea">Idea / window</option>
+      </select></label>
+    </div>
+    <div class="row2">
+      <label for="f-start">From<input id="f-start" type="date" min="2026-12-01" max="2028-01-31"></label>
+      <label for="f-end">To<input id="f-end" type="date" min="2026-12-01" max="2028-01-31"></label>
+    </div>
+    <span class="hint">Leave both dates empty to keep it in “No date yet”.</span>
+    <label for="f-note">Note<textarea id="f-note" maxlength="1000"></textarea></label>
+    <label for="f-link">Link<input id="f-link" type="url" placeholder="https://"></label>
+    <div class="err" id="f-err" role="alert"></div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="f-del" hidden>Delete</button>
+      <div class="r">
+        <button type="button" class="btn" id="f-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="f-save">Save</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+const YEAR = 2027;
+const CATS = [
+  { id: "school",   name: "School breaks" },
+  { id: "vacation", name: "Trips & time off" },
+  { id: "festival", name: "Festivals & concerts" },
+  { id: "parks",    name: "Parks & Kolmården" },
+  { id: "outdoors", name: "Tents & outdoors" },
+  { id: "family",   name: "Family" },
+  { id: "other",    name: "Other" },
+];
+const CAT_ORDER = Object.fromEntries(CATS.map((c, i) => [c.id, i]));
+const STATUS_LABEL = { confirmed: "Confirmed", planned: "Planned", idea: "Idea" };
+// Swedish public holidays 2027 (röda dagar) and the eves that are de facto days off.
+const RED = {
+  "2027-01-01": "New Year's Day", "2027-01-06": "Epiphany", "2027-03-26": "Good Friday",
+  "2027-03-28": "Easter Sunday", "2027-03-29": "Easter Monday", "2027-05-01": "May Day",
+  "2027-05-06": "Ascension Day", "2027-05-16": "Whitsun", "2027-06-06": "National Day",
+  "2027-06-26": "Midsummer Day", "2027-11-06": "All Saints' Day", "2027-12-25": "Christmas Day",
+  "2027-12-26": "Boxing Day",
+};
+const EVES = { "2027-06-25": "Midsummer Eve", "2027-12-24": "Christmas Eve", "2027-12-31": "New Year's Eve" };
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MON3 = MONTHS.map(m => m.slice(0, 3));
+const WD = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+let items = [];          // {id, title, cat, status, start, end, note, link}
+let db = null, col = null, canWrite = false, loaded = false;
+let hidden = new Set();
+let view = matchMedia("(max-width: 720px)").matches ? "months" : "strip";
+try {
+  const s = JSON.parse(localStorage.getItem("y2027-prefs") || "{}");
+  if (Array.isArray(s.hidden)) hidden = new Set(s.hidden);
+  if (s.view === "strip" || s.view === "months") view = s.view;
+} catch (e) {}
+function savePrefs() { try { localStorage.setItem("y2027-prefs", JSON.stringify({ hidden: [...hidden], view })); } catch (e) {} }
+
+// ---- dates (UTC, ISO strings) ----
+const pad = n => String(n).padStart(2, "0");
+const iso = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
+const dow = d => (d.getUTCDay() + 6) % 7; // Mon=0
+function isoWeek(d) {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  t.setUTCDate(t.getUTCDate() + 3 - dow(t));
+  const w1 = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((t - w1) / 864e5 - 3 + dow(w1)) / 7);
+}
+const TODAY = iso(new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())));
+function fmtRange(a, b) {
+  const A = parse(a), B = parse(b || a);
+  if (a === (b || a)) return `${WD[dow(A)]} ${A.getUTCDate()} ${MON3[A.getUTCMonth()]}`;
+  if (A.getUTCMonth() === B.getUTCMonth() && A.getUTCFullYear() === B.getUTCFullYear())
+    return `${A.getUTCDate()}–${B.getUTCDate()} ${MON3[A.getUTCMonth()]}`;
+  const y = (d) => d.getUTCFullYear() !== YEAR ? ` ${String(d.getUTCFullYear()).slice(2)}` : "";
+  return `${A.getUTCDate()} ${MON3[A.getUTCMonth()]}${y(A)} – ${B.getUTCDate()} ${MON3[B.getUTCMonth()]}${y(B)}`;
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const catVar = c => `--c: var(--c-${CAT_ORDER[c] !== undefined ? c : "other"})`;
+
+// ---- index ----
+let byDate = new Map();
+function buildIndex() {
+  byDate = new Map();
+  const y0 = parse(`${YEAR}-01-01`), y1 = parse(`${YEAR}-12-31`);
+  for (const it of items) {
+    if (!it.start || hidden.has(it.cat)) continue;
+    let d = parse(it.start), end = parse(it.end || it.start);
+    if (end < d) end = d;
+    if (d < y0) d = y0;
+    for (; d <= end && d <= y1; d = addDays(d, 1)) {
+      const k = iso(d);
+      if (!byDate.has(k)) byDate.set(k, []);
+      byDate.get(k).push(it);
+    }
+  }
+  for (const list of byDate.values()) list.sort((a, b) => (CAT_ORDER[a.cat] ?? 99) - (CAT_ORDER[b.cat] ?? 99) || a.start.localeCompare(b.start));
+}
+
+function dayCell(d) {
+  const k = iso(d), list = byDate.get(k) || [];
+  const cls = ["day"];
+  if (dow(d) >= 5) cls.push("we");
+  if (!hidden.has("red")) { if (RED[k]) cls.push("red"); else if (EVES[k]) cls.push("eve"); }
+  if (list.length) cls.push("has");
+  if (k === TODAY) cls.push("today");
+  const tip = [`${WD[dow(d)]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} · v.${isoWeek(d)}`];
+  if (RED[k] || EVES[k]) tip.push(RED[k] || EVES[k]);
+  for (const it of list) tip.push(`• ${it.title}${it.status !== "confirmed" ? ` (${STATUS_LABEL[it.status] || it.status})` : ""}`);
+  const bands = list.slice(0, 4).map(it => `<i class="band ${esc(it.status)}" style="${catVar(it.cat)}"></i>`).join("");
+  return `<button type="button" class="${cls.join(" ")}" data-date="${k}" title="${esc(tip.join("\n"))}" aria-label="${esc(tip.join(". "))}">${bands}<span class="num">${d.getUTCDate()}</span></button>`;
+}
+
+function renderStrip() {
+  let h = `<div class="board"><div class="strip"><span></span>`;
+  for (let i = 0; i < 37; i++) h += `<span class="wd${i % 7 >= 5 ? " we" : ""}">${WD[i % 7][0]}${WD[i % 7][1]}</span>`;
+  for (let m = 0; m < 12; m++) {
+    const first = new Date(Date.UTC(YEAR, m, 1)), n = new Date(Date.UTC(YEAR, m + 1, 0)).getUTCDate();
+    const off = dow(first);
+    h += `<span class="mlabel">${MON3[m]}</span>`;
+    for (let i = 0; i < off; i++) h += `<span class="blank"></span>`;
+    for (let dd = 1; dd <= n; dd++) h += dayCell(new Date(Date.UTC(YEAR, m, dd)));
+    for (let i = off + n; i < 37; i++) h += `<span class="blank"></span>`;
+  }
+  return h + `</div></div>`;
+}
+
+function renderMonths() {
+  let h = `<div class="months">`;
+  for (let m = 0; m < 12; m++) {
+    const first = new Date(Date.UTC(YEAR, m, 1)), n = new Date(Date.UTC(YEAR, m + 1, 0)).getUTCDate();
+    h += `<div class="month"><h3>${MONTHS[m]}</h3><div class="mgrid"><span class="wk">v.</span>${WD.map(w => `<span class="wd">${w[0]}${w[1]}</span>`).join("")}`;
+    let d = addDays(first, -dow(first));
+    do {
+      h += `<span class="wk">${isoWeek(d)}</span>`;
+      for (let i = 0; i < 7; i++, d = addDays(d, 1)) h += d.getUTCMonth() === m && d.getUTCFullYear() === YEAR ? dayCell(d) : `<span class="blank"></span>`;
+    } while (d.getUTCMonth() === m && d.getUTCFullYear() === YEAR);
+    h += `</div></div>`;
+  }
+  return h + `</div>`;
+}
+
+function itemRow(it, opts = {}) {
+  const when = it.start ? fmtRange(it.start, it.end) : "";
+  const link = it.link ? ` <a href="${esc(it.link)}" target="_blank" rel="noopener">link</a>` : "";
+  return `<button type="button" class="item" data-id="${esc(it.id)}">
+    <i class="dot" style="${catVar(it.cat)};${it.status === "confirmed" ? "background:var(--c)" : it.status === "planned" ? "background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--c)" : "box-shadow:inset 0 0 0 1.5px var(--c)"}"></i>
+    ${opts.noWhen ? "" : `<span class="when">${esc(when)}</span>`}
+    <span class="what">${esc(it.title)}</span>
+    <span class="pill ${esc(it.status)}">${esc(STATUS_LABEL[it.status] || it.status)}</span>
+    ${it.note || link ? `<span class="note">${esc(it.note)}${link}</span>` : ""}
+  </button>`;
+}
+
+function renderAgenda() {
+  const dated = items.filter(it => it.start && !hidden.has(it.cat) && (it.end || it.start) >= `${YEAR}-01-01` && it.start <= `${YEAR}-12-31`)
+    .sort((a, b) => a.start.localeCompare(b.start) || (CAT_ORDER[a.cat] ?? 99) - (CAT_ORDER[b.cat] ?? 99));
+  if (!hidden.has("red")) {
+    for (const [k, name] of Object.entries(RED)) dated.push({ hol: true, start: k, title: name });
+    for (const [k, name] of Object.entries(EVES)) dated.push({ hol: true, eve: true, start: k, title: name });
+    dated.sort((a, b) => a.start.localeCompare(b.start) || (b.hol ? 1 : 0) - (a.hol ? 1 : 0));
+  }
+  const el = document.getElementById("agenda");
+  if (!dated.length) { el.innerHTML = `<p class="empty">${loaded ? "Nothing dated in the visible categories." : "Plans appear here once they load."}</p>`; return; }
+  let h = "", cur = -1;
+  for (const it of dated) {
+    const s = parse(it.start), m = s.getUTCFullYear() < YEAR ? 0 : s.getUTCMonth();
+    if (m !== cur) { if (cur >= 0) h += `</div>`; h += `<div class="agenda-month"><h4>${MONTHS[m]}</h4>`; cur = m; }
+    h += it.hol
+      ? `<div class="item hol"><i class="dot"${it.eve ? ' style="opacity:.5"' : ""}></i><span class="when">${esc(fmtRange(it.start))}</span><span class="what">${esc(it.title)}</span><span class="pill">${it.eve ? "Eve, usually off" : "Red day"}</span></div>`
+      : itemRow(it);
+  }
+  el.innerHTML = h + `</div>`;
+  const bl = items.filter(it => !it.start && !hidden.has(it.cat)).sort((a, b) => (CAT_ORDER[a.cat] ?? 99) - (CAT_ORDER[b.cat] ?? 99));
+  document.getElementById("backlog").innerHTML = bl.length ? bl.map(it => itemRow(it, { noWhen: true })).join("") : `<p class="empty">Nothing waiting for dates.</p>`;
+}
+
+function renderLegend() {
+  const counts = {};
+  for (const it of items) counts[it.cat] = (counts[it.cat] || 0) + 1;
+  document.getElementById("legend").innerHTML = CATS.map(c =>
+    `<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${!hidden.has(c.id)}" style="--c: var(--c-${c.id})"><span class="sw"></span>${esc(c.name)}<span class="n">${counts[c.id] || 0}</span></button>`).join("")
+    + `<button type="button" class="chip" data-cat="red" aria-pressed="${!hidden.has("red")}" style="--c: var(--red-day)"><span class="sw"></span>Red days<span class="n">${Object.keys(RED).length}</span></button>`;
+}
+
+function render() {
+  buildIndex();
+  renderLegend();
+  document.getElementById("board-wrap").innerHTML = view === "strip" ? renderStrip() : renderMonths();
+  document.getElementById("v-strip").setAttribute("aria-pressed", view === "strip");
+  document.getElementById("v-months").setAttribute("aria-pressed", view === "months");
+  renderAgenda();
+}
+
+// ---- interactions ----
+document.getElementById("legend").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const c = b.dataset.cat; hidden.has(c) ? hidden.delete(c) : hidden.add(c);
+  savePrefs(); render();
+});
+document.getElementById("v-strip").onclick = () => { view = "strip"; savePrefs(); render(); };
+document.getElementById("v-months").onclick = () => { view = "months"; savePrefs(); render(); };
+document.getElementById("board-wrap").addEventListener("click", e => {
+  const b = e.target.closest(".day"); if (b) openSheet({ date: b.dataset.date });
+});
+document.querySelector(".cols").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  const b = e.target.closest(".item"); if (b && b.dataset.id) openSheet({ id: b.dataset.id });
+});
+
+const $ = id => document.getElementById(id);
+$("f-cat").innerHTML = CATS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+let editing = null, delArmed = false, lastFocus = null;
+
+function openSheet({ date, id }) {
+  lastFocus = document.activeElement;
+  editing = id ? items.find(i => i.id === id) || null : null;
+  delArmed = false;
+  $("f-del").textContent = "Delete";
+  $("f-err").textContent = "";
+  const sub = [];
+  let onday = "";
+  if (date) {
+    const d = parse(date);
+    $("sheet-h").textContent = `${WD[dow(d)]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+    sub.push(`Week ${isoWeek(d)}`);
+    if (RED[date]) sub.push(`Red day: ${RED[date]}`); else if (EVES[date]) sub.push(EVES[date]);
+    const list = items.filter(it => it.start && it.start <= date && (it.end || it.start) >= date);
+    if (list.length) onday = `<div class="hint">On this day: click a plan for details</div>` + list.map(it => itemRow(it, { noWhen: false })).join("");
+  } else {
+    $("sheet-h").textContent = "Plan details";
+  }
+  $("sheet-sub").textContent = sub.join(" · ");
+  $("onday").innerHTML = onday;
+  const it = editing || {};
+  $("f-title").value = it.title || "";
+  $("f-cat").value = it.cat || "vacation";
+  $("f-status").value = it.status || "planned";
+  $("f-start").value = it.start || date || "";
+  $("f-end").value = it.end || it.start || date || "";
+  $("f-note").value = it.note || "";
+  $("f-link").value = it.link || "";
+  $("f-del").hidden = !editing || !canWrite;
+  for (const f of ["f-title","f-cat","f-status","f-start","f-end","f-note","f-link"]) $(f).disabled = !canWrite;
+  $("f-save").hidden = !canWrite;
+  $("form").hidden = !editing;
+  $("f-cancel").textContent = "Close";
+  if (date && !onday) $("onday").innerHTML = `<p class="empty">Nothing planned on this day.</p>`;
+  if (!editing && !date) return;
+  $("scrim").hidden = false; $("sheet").hidden = false;
+  (editing ? $("f-cancel") : $("sheet-h")).focus();
+}
+function closeSheet() { $("scrim").hidden = true; $("sheet").hidden = true; editing = null; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$("f-cancel").onclick = closeSheet;
+$("scrim").onclick = closeSheet;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+$("onday").addEventListener("click", e => { const b = e.target.closest(".item"); if (b && !e.target.closest("a")) openSheet({ id: b.dataset.id }); });
+
+$("f-start").addEventListener("change", () => { if ($("f-start").value && (!$("f-end").value || $("f-end").value < $("f-start").value)) $("f-end").value = $("f-start").value; });
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!canWrite || !col) return;
+  const data = {
+    title: $("f-title").value.trim(), cat: $("f-cat").value, status: $("f-status").value,
+    start: $("f-start").value || null, end: $("f-end").value || $("f-start").value || null,
+    note: $("f-note").value.trim(), link: $("f-link").value.trim(),
+  };
+  if (!data.title) { $("f-err").textContent = "Give the plan a title."; $("f-title").focus(); return; }
+  if (!data.start && $("f-end").value) { $("f-err").textContent = "Add a start date, or clear both dates."; return; }
+  if (data.start && data.end < data.start) { $("f-err").textContent = "The end date is before the start date."; return; }
+  if (data.link && !/^https?:\/\//i.test(data.link)) { $("f-err").textContent = "Links must start with https://"; return; }
+  data.updatedAt = new Date().toISOString();
+  $("f-save").disabled = true;
+  try {
+    const ref = editing ? col.doc(editing.id) : col.doc();
+    await ref.set(data);
+    closeSheet();
+    setStatus("Saved.");
+  } catch (err) {
+    $("f-err").textContent = err && err.code === "quota_exceeded" ? "The board is full. Delete old plans, then try again." : `Could not save (${err && err.code || "error"}). Try again in a moment.`;
+  } finally { $("f-save").disabled = false; }
+});
+$("f-del").onclick = async () => {
+  if (!editing || !col) return;
+  if (!delArmed) { delArmed = true; $("f-del").textContent = "Click again to delete"; return; }
+  try { await col.doc(editing.id).delete(); closeSheet(); setStatus("Deleted."); }
+  catch (err) { $("f-err").textContent = `Could not delete (${err && err.code || "error"}).`; }
+};
+
+let statusTimer = null;
+function setStatus(t, sticky) {
+  $("status").textContent = t;
+  clearTimeout(statusTimer);
+  if (!sticky) statusTimer = setTimeout(() => { $("status").textContent = ""; }, 3000);
+}
+
+// ---- data: encrypted JSON next to the page (AES-GCM, key from PBKDF2-SHA256) ----
+const PW_KEY = "y2027-pw";
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let blob = null;
+async function decrypt(pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(blob.salt), iterations: blob.iter },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(blob.iv) }, key, b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function show(data, pw, remember) {
+  items = Object.entries(data.items).map(([id, v]) => ({ id, ...v }));
+  loaded = true;
+  $("unlock").hidden = true; setStatus("");
+  if (remember) { try { localStorage.setItem(PW_KEY, pw); } catch (e) {} }
+  $("forget").hidden = false;
+  if (data.updated) $("foot-upd").textContent = `Updated ${data.updated}.`;
+  render();
+}
+function askPassword(msg) {
+  setStatus("Locked. Enter the password to see the plans.", true);
+  $("unlock").hidden = false; $("pw-err").textContent = msg || ""; $("pw").focus();
+}
+$("unlock").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pw = $("pw").value; if (!pw) return;
+  try { show(await decrypt(pw), pw, true); $("pw").value = ""; }
+  catch (err) { $("pw-err").textContent = "Wrong password."; $("pw").select(); }
+});
+$("forget").onclick = () => { try { localStorage.removeItem(PW_KEY); } catch (e) {} location.reload(); };
+render();
+(async () => {
+  try {
+    const r = await fetch("plans.enc.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    blob = await r.json();
+  } catch (e) { setStatus("The plans file could not be loaded. Reload the page to try again.", true); return; }
+  let saved = null; try { saved = localStorage.getItem(PW_KEY); } catch (e) {}
+  if (saved) { try { show(await decrypt(saved), saved, false); return; } catch (e) { try { localStorage.removeItem(PW_KEY); } catch (e2) {} } }
+  askPassword();
+})();
+</script>
+</body>
+</html>
